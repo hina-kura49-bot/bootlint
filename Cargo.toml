@@ -1,0 +1,27 @@
+[package]
+name = "bootlint"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Boot-chain security auditor for embedded Linux: U-Boot environment, FIT images, device trees and kernel config"
+license = "MIT OR Apache-2.0"
+authors = ["Reflex Hardware Security"]
+readme = "README.md"
+keywords = ["u-boot", "security", "embedded", "firmware", "audit"]
+categories = ["command-line-utilities", "embedded"]
+exclude = ["/.github"]
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+crc32fast = "1.5.6"
+flate2 = "1.1.11"
+md-5 = "0.11.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+
+[profile.release]
+lto = true
+codegen-units = 1
