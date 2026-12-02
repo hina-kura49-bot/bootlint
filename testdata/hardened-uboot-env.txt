@@ -1,0 +1,7 @@
+baudrate=115200
+bootdelay=-2
+silent=1
+.flags=bootcmd:sr,bootargs:sr,bootdelay:dr
+bootargs=root=/dev/mmcblk0p2 ro rootwait quiet
+bootcmd=ext4load mmc 0:1 ${loadaddr} image.itb; bootm ${loadaddr}#conf-1
+loadaddr=0x40000000

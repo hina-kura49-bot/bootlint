@@ -1,0 +1,17 @@
+arch=arm
+baudrate=115200
+board=acme-gw
+bootdelay=3
+console=ttymxc0
+loadaddr=0x12000000
+fdt_addr=0x18000000
+mmcargs=setenv bootargs console=${console},${baudrate} root=/dev/mmcblk0p2 rootwait rw loglevel=8
+netargs=setenv bootargs console=${console},${baudrate} root=/dev/nfs ip=dhcp nfsroot=${serverip}:${nfsroot},v3,tcp
+loadimage=fatload mmc 0:1 ${loadaddr} zImage
+loadfdt=fatload mmc 0:1 ${fdt_addr} board.dtb
+mmcboot=run mmcargs; run loadimage; run loadfdt; bootz ${loadaddr} - ${fdt_addr}
+netboot=run netargs; dhcp ${loadaddr} zImage; tftp ${fdt_addr} board.dtb; bootz ${loadaddr} - ${fdt_addr}
+bootcmd=mmc dev 0; if run loadimage; then run mmcboot; else run netboot; fi
+recovery=setenv bootargs console=${console},${baudrate} init=/bin/sh; run loadimage; bootz ${loadaddr}
+serverip=192.168.1.10
+ipaddr=192.168.1.50

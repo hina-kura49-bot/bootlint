@@ -1,0 +1,34 @@
+/dts-v1/;
+
+/ {
+	model = "Acme Gateway";
+	compatible = "acme,gw", "fsl,imx6ull";
+
+	aliases {
+		serial0 = &uart1;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+		bootargs = "console=ttymxc0,115200 rd.shell";
+	};
+
+	soc {
+		uart1: serial@2020000 {
+			compatible = "fsl,imx6ul-uart", "fsl,imx21-uart";
+			reg = <0x02020000 0x4000>;
+			status = "okay";
+		};
+
+		usb@2184000 {
+			compatible = "fsl,imx6ul-usb", "fsl,imx27-usb";
+			dr_mode = "otg";
+			status = "okay";
+		};
+
+		jtag@21b8000 {
+			compatible = "acme,sjc-jtag";
+			status = "okay";
+		};
+	};
+};
