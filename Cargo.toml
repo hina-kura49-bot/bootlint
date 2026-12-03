@@ -8,7 +8,6 @@ license = "MIT OR Apache-2.0"
 authors = ["Reflex Hardware Security"]
 readme = "README.md"
 repository = "https://github.com/reflex-hs/bootlint"
-homepage = "https://github.com/reflex-hs/bootlint"
 keywords = ["u-boot", "security", "embedded", "firmware", "audit"]
 categories = ["command-line-utilities", "embedded"]
 exclude = ["/.github"]
