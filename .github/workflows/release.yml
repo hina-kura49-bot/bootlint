@@ -1,0 +1,107 @@
+name: release
+
+# Builds the PyPI distributions of bootlint: one wheel per platform with the compiled binary
+# inside (maturin `bindings = "bin"`, like ruff and uv) plus an sdist.
+#
+# - Pull requests that touch the packaging build every wheel and smoke-test the native ones.
+# - A version tag (v0.1.0, ...) also publishes everything to PyPI as "bootlint" with Trusted
+#   Publishing from the "pypi" environment; no API token is stored in the repository.
+#
+# To release: set `version` in Cargo.toml, date the CHANGELOG.md entry, merge, then
+#   git tag -a vX.Y.Z -m "bootlint X.Y.Z" && git push origin vX.Y.Z
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - pyproject.toml
+      - Cargo.toml
+      - Cargo.lock
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-version:
+    name: Check the tag
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches the Cargo.toml version
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "bootlint") | .version')
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${version}"
+            exit 1
+          fi
+
+  wheels:
+    name: wheel (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, manylinux: "2_17", smoke: true }
+          - { os: ubuntu-latest, target: aarch64-unknown-linux-gnu, manylinux: "2_17" }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, manylinux: musllinux_1_2 }
+          - { os: ubuntu-latest, target: aarch64-unknown-linux-musl, manylinux: musllinux_1_2 }
+          - { os: macos-latest, target: aarch64-apple-darwin, smoke: true }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, smoke: true }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux || 'auto' }}
+          rust-toolchain: stable
+          args: --release --locked --out dist
+      - name: Smoke test (install the wheel, run the binary)
+        if: matrix.smoke
+        shell: bash
+        run: |
+          python3 -m venv smoke 2>/dev/null || python -m venv smoke
+          bin=smoke/bin; [ -d "$bin" ] || bin=smoke/Scripts
+          "$bin/python" -m pip install --no-index --find-links dist bootlint
+          "$bin/bootlint" --version
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-${{ matrix.target }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [check-version, wheels, sdist]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/bootlint/
+    permissions:
+      id-token: write # PyPI Trusted Publishing (OIDC)
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - run: ls -l dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Prebuilt binaries on PyPI: `pip install bootlint` (or `pipx install bootlint`)
+  installs the `bootlint` command without a Rust toolchain. Wheels are built with maturin
+  for Linux x86_64/aarch64 (manylinux and musllinux), macOS arm64/x86_64 and Windows
+  x86_64 by the new `release` workflow, which publishes them to PyPI with Trusted
+  Publishing when a `v*` tag is pushed.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added

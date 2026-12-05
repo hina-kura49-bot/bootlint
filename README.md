@@ -25,6 +25,19 @@ anything from the input and does not touch the network.
 
 ## Install
 
+Prebuilt binaries are published on PyPI for Linux (x86_64 and aarch64, glibc and
+musl), macOS (Apple Silicon and Intel) and Windows (x86_64), so no Rust toolchain is
+needed:
+
+```sh
+pipx install bootlint        # or: uv tool install bootlint, or pip install bootlint
+```
+
+[hwntools](https://github.com/reflex-hs/hwntools) installs it together with the other
+Reflex tools with `pip install "hwntools[tools]"`.
+
+To build from source with Cargo:
+
 ```sh
 # latest version from GitHub (works today)
 cargo install --locked --git https://github.com/reflex-hs/bootlint
@@ -36,7 +49,7 @@ cargo install --locked bootlint
 cargo install --locked --path .
 ```
 
-Requires Rust 1.88 or newer.
+Building from source requires Rust 1.88 or newer.
 
 ## Usage
 
