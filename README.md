@@ -26,10 +26,17 @@ anything from the input and does not touch the network.
 ## Install
 
 ```sh
-cargo install --path .
-# once published:
-cargo install bootlint
+# latest version from GitHub (works today)
+cargo install --locked --git https://github.com/reflex-hs/bootlint
+
+# from crates.io (once published)
+cargo install --locked bootlint
+
+# from a checkout
+cargo install --locked --path .
 ```
+
+Requires Rust 1.88 or newer.
 
 ## Usage
 
